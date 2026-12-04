@@ -11,6 +11,7 @@ use Wohnpilot\Domain\Day;
 use Wohnpilot\Domain\WasteSchedule;
 use Wohnpilot\Note\NoteDocument;
 use Wohnpilot\Storage\AttachmentStore;
+use Wohnpilot\Storage\StorageException;
 use Wohnpilot\Storage\StoredNote;
 
 /**
@@ -193,11 +194,16 @@ final class WasteService
             @unlink($failed);
             return [$ics, $now, null];
         } catch (RuntimeException $e) {
+            // The fetcher's reasons are short codes; the Nextcloud's own text stays in the log
+            $reason = $e instanceof StorageException ? 'unreachable' : $e->getMessage();
+            if ($e instanceof StorageException) {
+                error_log('Wohnpilot waste calendar: ' . $e->getMessage());
+            }
             if (is_dir($this->cacheDir) || mkdir($this->cacheDir, 0775, true)) {
-                file_put_contents($failed, $e->getMessage());
+                file_put_contents($failed, $reason);
                 touch($failed, $now);
             }
-            return [$cachedAt === null ? null : (string) file_get_contents($file), $cachedAt, $e->getMessage()];
+            return [$cachedAt === null ? null : (string) file_get_contents($file), $cachedAt, $reason];
         }
     }
 
