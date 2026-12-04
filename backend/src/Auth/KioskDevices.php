@@ -11,12 +11,15 @@ use PDO;
  * by a signed-in person, then known by a long secret in a cookie. A device
  * acts for that person, but only on the kiosk routes. Codes are valid for
  * 10 minutes and once; codes and secrets are stored as hashes only. Wrong
- * codes are slowed down per address. Lives in the settings file (backup).
+ * codes are slowed down per address (an IPv6 /64, see ClientAddress) and,
+ * against many addresses at once, in total. Lives in the settings file (backup).
  */
 final class KioskDevices
 {
     public const CODE_SECONDS = 600;
     public const MAX_ATTEMPTS = 10;
+    /** Wrong codes from all addresses together: guessing one of a million codes stays hopeless */
+    public const MAX_ATTEMPTS_ALL = 50;
     public const ATTEMPT_WINDOW = 900;
     private const TOKEN = '/^[A-Za-z0-9_-]{43}$/';
 
@@ -55,7 +58,7 @@ final class KioskDevices
      * device's cookie) and the person, or null for a wrong or old code.
      *
      * @return array{token: string, id: string, person: string}|null
-     * @throws LoginFailed 'rate_limited' after too many wrong codes from $address
+     * @throws LoginFailed 'rate_limited' after too many wrong codes from $address or from everywhere
      */
     public function pair(string $code, string $name, string $address): ?array
     {
@@ -65,6 +68,9 @@ final class KioskDevices
         $count = $this->db->prepare('SELECT COUNT(*) FROM kiosk_attempts WHERE address_hash = ?');
         $count->execute([$addressHash]);
         if ((int) $count->fetchColumn() >= self::MAX_ATTEMPTS) {
+            throw new LoginFailed('rate_limited');
+        }
+        if ((int) $this->db->query('SELECT COUNT(*) FROM kiosk_attempts')->fetchColumn() >= self::MAX_ATTEMPTS_ALL) {
             throw new LoginFailed('rate_limited');
         }
 

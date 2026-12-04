@@ -31,6 +31,7 @@ const MESSAGES: Record<string, string> = {
   forbidden: 'Du gehörst (noch) nicht zu diesem Haushalt.',
   not_found: 'Den Eintrag gibt es nicht (mehr).',
   validation: 'Bitte prüf die markierten Felder.',
+  push_service: 'Dieser Browser nutzt einen Push-Dienst, den Wohnpilot nicht kennt. Mitteilungen gehen mit Chrome, Firefox, Safari und Edge.',
   conflict: 'Jemand hat den Eintrag inzwischen geändert.',
   storage_unavailable: 'Die Nextcloud ist gerade nicht erreichbar. Deine Eingabe ist noch nicht gespeichert.',
   no_object: 'Leg zuerst dein Zuhause an.',

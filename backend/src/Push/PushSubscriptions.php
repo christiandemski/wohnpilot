@@ -30,6 +30,27 @@ final class PushSubscriptions
         );
     }
 
+    /** Push services of the browsers (Chrome and its kin, Firefox, Safari, Edge); host or a subdomain of it */
+    public const SERVICES = ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com'];
+
+    /**
+     * Only real push services: the server posts to the endpoint, so any other
+     * address would let it be pointed at hosts inside its own network.
+     */
+    public static function isPushService(string $endpoint): bool
+    {
+        if (!preg_match('#^https://[^\s]+$#', $endpoint)) {
+            return false;
+        }
+        $host = strtolower((string) parse_url($endpoint, PHP_URL_HOST));
+        foreach (self::SERVICES as $service) {
+            if ($host === $service || str_ends_with($host, ".$service")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function open(string $file): self
     {
         if (!is_dir(dirname($file))) {

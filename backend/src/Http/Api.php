@@ -17,8 +17,10 @@ use Wohnpilot\App\WasteService;
 use Wohnpilot\App\Roles;
 use Wohnpilot\App\User;
 use Wohnpilot\Auth\BearId;
+use Wohnpilot\Auth\ClientAddress;
 use Wohnpilot\Auth\Identity;
 use Wohnpilot\Auth\LoginFailed;
+use Wohnpilot\Push\PushSubscriptions;
 use Wohnpilot\Services;
 use Wohnpilot\Storage\StorageException;
 
@@ -72,9 +74,8 @@ final class Api
                 if ($email === '' || $password === '') {
                     throw AppException::validation(array_filter(['email' => $email === '' ? 'required' : null, 'password' => $password === '' ? 'required' : null]));
                 }
-                $ip = (string) ($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown');
                 try {
-                    $identity = $services->accounts()->verify($email, $password, $ip);
+                    $identity = $services->accounts()->verify($email, $password, self::clientAddress($request));
                 } catch (LoginFailed $e) {
                     throw $e->getMessage() === 'rate_limited'
                         ? new AppException('rate_limited', 429, 'Too many failed attempts')
@@ -138,7 +139,7 @@ final class Api
         $app->post('/api/kiosk/pair', function (Request $request, Response $response) use ($services): Response {
             $body = self::body($request);
             try {
-                $paired = $services->kioskDevices()->pair((string) ($body['code'] ?? ''), (string) ($body['name'] ?? ''), (string) ($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown'));
+                $paired = $services->kioskDevices()->pair((string) ($body['code'] ?? ''), (string) ($body['name'] ?? ''), self::clientAddress($request));
             } catch (LoginFailed) {
                 throw new AppException('rate_limited', 429, 'Too many wrong codes');
             }
@@ -376,8 +377,8 @@ final class Api
                 $endpoint = (string) ($body['endpoint'] ?? '');
                 $keys = is_array($body['keys'] ?? null) ? $body['keys'] : [];
                 $encoding = (string) ($body['contentEncoding'] ?? 'aes128gcm');
-                if (!preg_match('#^https://[^\s]+$#', $endpoint) || strlen($endpoint) > 1000) {
-                    throw AppException::validation(['endpoint' => 'url']);
+                if (!PushSubscriptions::isPushService($endpoint) || strlen($endpoint) > 1000) {
+                    throw new AppException('push_service', 422, 'Not a known push service');
                 }
                 if (!is_string($keys['p256dh'] ?? null) || !is_string($keys['auth'] ?? null) || !in_array($encoding, ['aes128gcm', 'aesgcm'], true)) {
                     throw AppException::validation(['keys' => 'required']);
@@ -635,6 +636,12 @@ final class Api
         $session = $services->session();
         $session->regenerate();
         $session->set('identity', $identity->toArray());
+    }
+
+    /** Who failed attempts are counted for (see ClientAddress) */
+    private static function clientAddress(Request $request): string
+    {
+        return ClientAddress::of((string) ($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown'));
     }
 
     private static function user(Request $request): User
