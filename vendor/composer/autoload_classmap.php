@@ -1052,6 +1052,7 @@ return array(
     'Wohnpilot\\Auth\\AccountStore' => $baseDir . '/src/Auth/AccountStore.php',
     'Wohnpilot\\Auth\\ArraySession' => $baseDir . '/src/Auth/ArraySession.php',
     'Wohnpilot\\Auth\\BearId' => $baseDir . '/src/Auth/BearId.php',
+    'Wohnpilot\\Auth\\ClientAddress' => $baseDir . '/src/Auth/ClientAddress.php',
     'Wohnpilot\\Auth\\DevLogin' => $baseDir . '/src/Auth/DevLogin.php',
     'Wohnpilot\\Auth\\Identity' => $baseDir . '/src/Auth/Identity.php',
     'Wohnpilot\\Auth\\KioskDevices' => $baseDir . '/src/Auth/KioskDevices.php',

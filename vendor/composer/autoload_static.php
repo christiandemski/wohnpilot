@@ -1267,6 +1267,7 @@ class ComposerStaticInit46f8d95941feb8dbc73c995178fc46ab
         'Wohnpilot\\Auth\\AccountStore' => __DIR__ . '/../..' . '/src/Auth/AccountStore.php',
         'Wohnpilot\\Auth\\ArraySession' => __DIR__ . '/../..' . '/src/Auth/ArraySession.php',
         'Wohnpilot\\Auth\\BearId' => __DIR__ . '/../..' . '/src/Auth/BearId.php',
+        'Wohnpilot\\Auth\\ClientAddress' => __DIR__ . '/../..' . '/src/Auth/ClientAddress.php',
         'Wohnpilot\\Auth\\DevLogin' => __DIR__ . '/../..' . '/src/Auth/DevLogin.php',
         'Wohnpilot\\Auth\\Identity' => __DIR__ . '/../..' . '/src/Auth/Identity.php',
         'Wohnpilot\\Auth\\KioskDevices' => __DIR__ . '/../..' . '/src/Auth/KioskDevices.php',
