@@ -60,7 +60,7 @@ final class PhotoService
         $taken = array_column(self::of($stored), 'path');
         for ($n = 1; in_array($path = "$folder/$day-$n.$extension", $taken, true); $n++) {
         }
-        $this->files->putFile($path, $bytes);
+        $this->files->putFile($path, ImageMetadata::strip($bytes));
 
         $noteFolder = NotePath::folder($stored->path);
         try {

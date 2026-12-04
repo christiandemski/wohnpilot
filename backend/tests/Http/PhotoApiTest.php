@@ -31,6 +31,15 @@ final class PhotoApiTest extends ApiTestCase
         return $this->app->handle($request);
     }
 
+    public function testStoredPhotoHasNoLocation(): void
+    {
+        $photo = "\xFF\xD8" . \Wohnpilot\Tests\App\ImageMetadataTest::exif(1) . "\xFF\xDA\x00\x02image-data\xFF\xD9";
+        self::assertSame(201, $this->upload('/api/photos/mangel/fenster-schlafzimmer', $photo)->getStatusCode());
+
+        $stored = file_get_contents("$this->root/anhaenge/maengel/fenster-schlafzimmer/2026-10-24-1.jpg");
+        self::assertSame("\xFF\xD8\xFF\xDA\x00\x02image-data\xFF\xD9", $stored);
+    }
+
     public function testUploadAddsFileAndImageLine(): void
     {
         $response = $this->upload('/api/photos/mangel/fenster-schlafzimmer', self::JPEG, 'Rahmen nach dem Regen');
