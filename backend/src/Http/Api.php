@@ -606,7 +606,8 @@ final class Api
         $errors->setDefaultErrorHandler(function (Request $request, Throwable $e) use ($app): Response {
             [$status, $body] = match (true) {
                 $e instanceof AppException => [$e->status, ['error' => $e->errorCode, 'message' => $e->getMessage()] + $e->details],
-                $e instanceof StorageException => [503, ['error' => 'storage_unavailable', 'message' => $e->getMessage()]],
+                // Details (addresses, user name) only go to the log below
+                $e instanceof StorageException => [503, ['error' => 'storage_unavailable', 'message' => 'Storage unavailable']],
                 $e instanceof \Slim\Exception\HttpNotFoundException => [404, ['error' => 'not_found']],
                 $e instanceof \Slim\Exception\HttpMethodNotAllowedException => [405, ['error' => 'method_not_allowed']],
                 $e instanceof \JsonException, $e instanceof \Slim\Exception\HttpBadRequestException => [400, ['error' => 'bad_request']],

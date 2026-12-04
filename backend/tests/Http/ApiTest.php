@@ -384,4 +384,19 @@ final class ApiTest extends ApiTestCase
     email: christian@example.org
 ", file_get_contents($file)));
     }
+
+    public function testStorageTroubleShowsNoDetails(): void
+    {
+        $this->signIn();
+        rename($this->root, "$this->root-away");
+        try {
+            $ini = ini_set('error_log', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null');
+            $response = $this->request('GET', '/api/meters');
+            ini_set('error_log', (string) $ini);
+        } finally {
+            rename("$this->root-away", $this->root);
+        }
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame(['error' => 'storage_unavailable', 'message' => 'Storage unavailable'], self::decode($response));
+    }
 }
