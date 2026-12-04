@@ -120,11 +120,13 @@ final class Api
         });
 
         // Calendar apps cannot sign in: the secret link is the key (CalendarLinks).
+        // It stops working once its person has left the household.
         $app->get('/api/calendar/{token:[A-Za-z0-9_-]+}.ics', function (Request $r, Response $response, array $args) use ($services): Response {
-            if ($services->calendarLinks()->personFor($args['token']) === null) {
+            $person = $services->calendarLinks()->personFor($args['token']) ?? throw AppException::notFound('Calendar');
+            $services->notes()->refresh();
+            if ($services->household()->memberById($person, 'calendar') === null) {
                 throw AppException::notFound('Calendar');
             }
-            $services->notes()->refresh();
             $agenda = $services->agenda()->forOverview([], WasteService::DAYS_AHEAD)['agenda'];
             $response->getBody()->write($services->calendarFeed()->build($agenda, gmdate('Ymd\THis\Z')));
             return $response

@@ -41,6 +41,18 @@ final class CalendarApiTest extends ApiTestCase
         self::assertFalse(self::decode($this->request('GET', '/api/calendar'))['active']);
     }
 
+    public function testLinkEndsWhenItsPersonLeavesTheHousehold(): void
+    {
+        $this->signIn('alex');
+        $link = parse_url(self::decode($this->request('POST', '/api/calendar'))['url'], PHP_URL_PATH);
+        self::assertSame(200, $this->request('GET', $link)->getStatusCode());
+
+        $this->signIn();
+        self::assertSame(200, $this->request('DELETE', '/api/people/alex')->getStatusCode());
+        $this->session->destroy();
+        self::assertSame(404, $this->request('GET', $link, header: false)->getStatusCode());
+    }
+
     public function testLinkSettingsNeedASession(): void
     {
         self::assertSame(401, $this->request('POST', '/api/calendar')->getStatusCode());

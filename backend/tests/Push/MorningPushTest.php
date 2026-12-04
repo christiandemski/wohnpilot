@@ -12,6 +12,7 @@ use Wohnpilot\Push\PushSubscriptions;
 
 final class MorningPushTest extends TestCase
 {
+    private const MEMBERS = ['christian', 'anna'];
     private PushSubscriptions $subscriptions;
     private FakePushSender $sender;
 
@@ -32,8 +33,8 @@ final class MorningPushTest extends TestCase
     {
         $push = new MorningPush($this->subscriptions, $this->sender);
 
-        $first = $push->run(self::agenda(7), '2026-10-24');
-        $second = $push->run(self::agenda(7), '2026-10-24');
+        $first = $push->run(self::agenda(7), '2026-10-24', self::MEMBERS);
+        $second = $push->run(self::agenda(7), '2026-10-24', self::MEMBERS);
 
         self::assertSame([2, 0], [$first['sent'], $first['skipped']]);
         self::assertSame([0, 2], [$second['sent'], $second['skipped']], 'a second cron run the same day sends nothing');
@@ -43,7 +44,7 @@ final class MorningPushTest extends TestCase
 
     public function testQuietDayTouchesNoDevice(): void
     {
-        $result = (new MorningPush($this->subscriptions, $this->sender))->run(self::agenda(9), '2026-10-24');
+        $result = (new MorningPush($this->subscriptions, $this->sender))->run(self::agenda(9), '2026-10-24', self::MEMBERS);
 
         self::assertNull($result['message']);
         self::assertSame([], $this->sender->sent);
@@ -53,11 +54,20 @@ final class MorningPushTest extends TestCase
     {
         $this->sender->outcomes = ['https://push.example/phone' => PushSender::GONE, 'https://push.example/laptop' => PushSender::FAILED];
 
-        $result = (new MorningPush($this->subscriptions, $this->sender))->run(self::agenda(7), '2026-10-24');
+        $result = (new MorningPush($this->subscriptions, $this->sender))->run(self::agenda(7), '2026-10-24', self::MEMBERS);
 
         self::assertSame([0, 1, 1], [$result['sent'], $result['gone'], $result['failed']]);
         self::assertNull($this->subscriptions->find('https://push.example/phone'));
         self::assertNull($this->subscriptions->find('https://push.example/laptop')['last_sent'], 'a failed device gets the next run');
+    }
+
+    public function testSendsNothingToSomeoneWhoLeftTheHousehold(): void
+    {
+        $result = (new MorningPush($this->subscriptions, $this->sender))->run(self::agenda(7), '2026-10-24', ['christian']);
+
+        self::assertSame([1, 1], [$result['sent'], $result['left']]);
+        self::assertSame(['https://push.example/phone'], array_column($this->sender->sent, 'endpoint'));
+        self::assertNotNull($this->subscriptions->find('https://push.example/laptop'), 'kept in case anna comes back');
     }
 
     public function testDeviceBelongsToWhoeverSubscribedItLast(): void

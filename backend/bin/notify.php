@@ -29,7 +29,7 @@ if ($push === null) {
     fwrite(STDERR, "Push is off: set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (php bin/vapid.php)\n");
     exit(1);
 }
-$result = $push->run($agenda, $today);
+$result = $push->run($agenda, $today, array_keys($services->household()->names()));
 if ($result['message'] === null) {
     echo "$today: nothing to send\n";
     exit(0);
