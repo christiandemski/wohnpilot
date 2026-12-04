@@ -1,0 +1,29 @@
+# Update proposals as pull requests. Actions are pinned to commits in
+# deploy.yml, so new versions only arrive this way. Minor and patch updates
+# come together in one pull request per ecosystem. Security fixes as separate
+# pull requests need "Dependabot security updates" on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: composer
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      backend:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend:
+        update-types: [minor, patch]

@@ -343,7 +343,7 @@ Stufe 1 liefert mit Zählern und Übersicht schon im ersten Monat Alltagsnutzen;
 - **Fälligkeit:** Ablesetag aus `_haushalt.md` (`einstellungen.ablesetag`), Intervall je Zähler; eine Ablesung bis 5 Tage vor dem Termin zählt für diesen Termin. Seit Stufe 2 ist dieser Rhythmus nur ein freiwilliger Vorschlag (siehe unten).
 - **Zahlenformat:** Tausendertrenner ist der Punkt, Dezimalzeichen das Komma (`23.702,0`). In den Notizen stehen Zahlen ohne Tausendertrenner mit Dezimalpunkt (`23702.0`); von Hand geschriebene Werte wie `23702,0` oder `23.702,0` werden ebenfalls gelesen. In Eingabefeldern gilt `1.450` als Tausendertrenner, also 1450.
 - **Erster Zugang:** Solange es noch keinen Haushalt gibt, dürfen nur Benutzernamen oder E-Mail-Adressen aus `WOHNPILOT_USERS` ihn anlegen; danach entscheidet die Personenliste in `_haushalt.md`.
-- **Anmeldung:** Wer bei BearID angemeldet ist und Wohnpilot freigegeben hat (oder Admin ist), ist ohne Klick drin; die Person wird über `bearid` (BearID-ID) oder `email` in `_haushalt.md` gefunden. Abmelden in Wohnpilot meldet auch bei BearID ab, sonst wäre man über das Cookie sofort wieder angemeldet. Der Notzugang mit E-Mail und Passwort nutzt eigene Konten in `var/accounts.sqlite` (kein Cache, gehört ins Backup), angelegt mit `php bin/account.php`; Passwörter nur als Hash, Bremse nach 5 Fehlversuchen pro E-Mail bzw. 20 pro IP in 15 Minuten. „Passwort vergessen“ per Mail gibt es noch nicht.
+- **Anmeldung:** Wer bei BearID angemeldet ist und Wohnpilot freigegeben hat (oder Admin ist), ist ohne Klick drin; die Person wird über `bearid` (BearID-ID) oder `email` in `_haushalt.md` gefunden. Abmelden in Wohnpilot meldet auch bei BearID ab, sonst wäre man über das Cookie sofort wieder angemeldet. Der Notzugang mit E-Mail und Passwort nutzt eigene Konten in `var/accounts.sqlite` (kein Cache, gehört ins Backup), angelegt mit `php bin/account.php`; Passwörter nur als Hash, Bremse nach 5 Fehlversuchen pro E-Mail bzw. 20 pro Adresse in 15 Minuten (IPv6 zählt je /64, siehe Sicherheit). „Passwort vergessen“ per Mail gibt es noch nicht.
 
 ## Festlegungen aus Stufe 2
 
@@ -403,6 +403,21 @@ Stufe 1 liefert mit Zählern und Übersicht schon im ersten Monat Alltagsnutzen;
 - **Umzug:** „Auszug planen“ schreibt `auszug` ins jetzige Zuhause und legt `objekte/<id>/umzug/auszug.md` an (`typ: checkliste`, `art: auszug`, `datum`). Die Aufgaben kommen aus den Daten: Kündigung des Mietvertrags mit dem letzten Tag (dritter Werktag, Kündigungsfrist minus ein Monat vor dem Auszugsmonat), Strom-, Gas- und Internetverträge, Versicherungen, offene Mängel, Endstände je Zähler, Geräte des Vermieters, Kaution und die letzte Nebenkostenabrechnung. Ein späteres Datum ändert die Liste nicht, damit Haken bleiben.
 - **Neues Zuhause und Wechsel:** Ein neues Zuhause wird vorab angelegt (nicht aktiv) und bekommt `umzug/einzug.md`. „Zum neuen Zuhause wechseln“ macht es zum aktiven; das alte behält `auszug` (fehlt es, der Tag vor dem Einzug) und ist damit archiviert: nichts wird gelöscht, die Listen zeigen nur noch das neue. Verträge liegen beim Haushalt und ziehen mit. Zustand eines Zuhauses ist abgeleitet: aktiv, geplant (ohne `auszug`) oder früher.
 - **Checklisten:** Markdown-Aufgaben unter Überschriften (`- [ ] …`), also auch in der Notes-App abhakbar. Wohnpilot ändert beim Abhaken nur das Kästchen dieser einen Zeile und nur, wenn dort noch derselbe Text steht; sonst zeigt es den neuen Stand. Druckbar aus dem Browser, löschbar wie andere Einträge.
+
+## Sicherheit
+
+Festgelegt nach dem Security-Audit vom 04.12.2026.
+
+- **Wer geht, verliert alle Zugänge:** Sitzung, Kiosk-Tablet, Kalender-Link und Morgen-Push prüfen bei jeder Nutzung, ob die Person noch in `_haushalt.md` steht. Das gilt auch, wenn sie in der Notes-App entfernt wurde. Push-Abos bleiben gespeichert, falls die Person zurückkommt, bekommen aber nichts.
+- **Fehlversuche:** Gezählt wird pro Adresse; bei IPv6 zählt der ganze /64-Bereich zusammen, weil ein Anschluss jede Adresse darin wählen kann. Kiosk-Codes (6 Ziffern, 10 Minuten gültig) haben zusätzlich eine Gesamtgrenze von 50 falschen Codes in 15 Minuten über alle Adressen. Wird sie erreicht, kann 15 Minuten lang niemand koppeln.
+- **BearID und E-Mail:** BearID hat nur der Eigentümer. Dass eine Person auch über `email` gefunden wird, ist gewollt (BearID und Notzugang führen zur selben Person). Bekommen weitere Personen BearID, wird bei ihnen `bearid` eingetragen.
+- **Adressen, die der Server abruft:** Der Abfuhrkalender wird nur von öffentlichen Adressen geladen (IPv4 und IPv6, auch nicht 100.64.0.0/10); die Verbindung geht genau an die geprüfte Adresse, Weiterleitungen (höchstens drei) werden einzeln geprüft. Push-Abos nimmt der Server nur für die Push-Dienste der Browser an (Google/FCM, Mozilla, Apple, Microsoft), weil er an diese Adresse sendet.
+- **Fotos:** Die App zeichnet Fotos vor dem Hochladen neu (ohne Metadaten); der Server entfernt zur Sicherheit EXIF und XMP aus JPEGs und behält nur die Ausrichtung.
+- **Fehlermeldungen:** Antworten der Nextcloud (Adressen, Benutzername) stehen nur im Server-Log; die App erfährt nur „Speicher nicht erreichbar“.
+- **Header:** `public/.htaccess` setzt eine Content-Security-Policy nur für die eigene Adresse (`wasm-unsafe-eval` für die Texterkennung, `unsafe-inline` nur für Styles). Bilder aus dem Internet in Notizen werden deshalb nicht angezeigt, auch keine Tracking-Pixel. HSTS kommt von Plesk.
+- **Webspace:** Nur `public/` ist Document Root. Der Deploy-Branch sperrt zusätzlich `src/`, `bin/`, `vendor/`, `var/`, `.env*` und `composer.*` per `.htaccess`, falls der Document Root je auf `httpdocs` zeigt. Keine pauschale Sperre in `httpdocs/`: Apache würde sie an `public/` vererben.
+- **Abhängigkeiten:** GitHub Actions sind auf Commits festgenagelt; Dependabot schlägt Updates für Actions, Composer und npm vor.
+- **Bewusst offen:** Das Teilen-Ziel (`/eingang/teilen`) nimmt auch Formulare fremder Seiten an, weil der Service Worker sie nicht vom Teilen auf dem Handy unterscheiden kann. Sie landen nur im Eingang auf dem Gerät; hochgeladen wird erst, was du zuordnest.
 
 ## Offene Fragen
 
