@@ -2,7 +2,7 @@
 # branch "deploy", which Plesk pulls into httpdocs (document root: public/).
 #
 #   deploy branch = public/ (built app + index.php), src/, bin/, vendor/ (no dev
-#   packages), composer.*, var/.htaccess
+#   packages), composer.*, .htaccess files that lock everything outside public/
 #
 # .env and the data in var/ live only on the server and are never part of it.
 # Nothing is deployed unless the tests pass.
@@ -63,8 +63,14 @@ jobs:
             --exclude /tests --exclude /var --exclude /vendor --exclude /.phpunit.cache \
             --exclude /phpunit.xml --exclude /.env
           (cd "$stage" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress)
+          # Only public/ is meant to be served. Should the document root ever point at
+          # httpdocs itself, nothing else is readable. Not a blanket deny at the top:
+          # Apache would hand it down to public/ as well.
           mkdir -p "$stage/var"
-          printf 'Require all denied\n' > "$stage/var/.htaccess"
+          for dir in var src bin vendor; do
+            printf 'Require all denied\n' > "$stage/$dir/.htaccess"
+          done
+          printf '<FilesMatch "^(\\.env.*|composer\\.(json|lock))$">\n    Require all denied\n</FilesMatch>\n' > "$stage/.htaccess"
           for built in index.html sw.js push-sw.js manifest.webmanifest assets; do
             test -e "$stage/public/$built" || { echo "Build incomplete: public/$built is missing"; exit 1; }
           done

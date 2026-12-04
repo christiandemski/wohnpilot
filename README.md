@@ -57,7 +57,7 @@ Ziel: Subdomain `wohnpilot.codekorb.de`, Ordner im Webspace `wohnpilot.codekorb.
 
 ### Bereitstellung über Git (Plesk)
 
-Bei jedem Push auf `main` testet und baut eine GitHub Action (`.github/workflows/deploy.yml`) den Inhalt von `httpdocs` und legt ihn in den Branch **`deploy`**: `public/` mit gebauter App, `src/`, `bin/`, `vendor/` ohne Entwicklungspakete, `composer.*`, `var/.htaccess`. Schlagen Tests fehl, bleibt `deploy` unverändert.
+Bei jedem Push auf `main` testet und baut eine GitHub Action (`.github/workflows/deploy.yml`) den Inhalt von `httpdocs` und legt ihn in den Branch **`deploy`**: `public/` mit gebauter App, `src/`, `bin/`, `vendor/` ohne Entwicklungspakete, `composer.*` und `.htaccess`-Dateien, die alles außerhalb von `public/` sperren (falls der Document Root je auf `httpdocs` zeigt). Schlagen Tests fehl, bleibt `deploy` unverändert.
 
 In Plesk (Git bei `wohnpilot.codekorb.de`):
 
