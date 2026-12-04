@@ -42,8 +42,8 @@ DirectoryIndex index.html index.php
     # No external images, so a note cannot load tracking pixels.
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Header always set Permissions-Policy "geolocation=(), microphone=(), payment=(), usb=()"
-    # Browsers ignore it over http, so the redirect above comes first
-    Header always set Strict-Transport-Security "max-age=31536000"
+    # Strict-Transport-Security comes from Plesk (2 years, includeSubDomains);
+    # a second one here would be ignored or, coming first, weaken it.
 </IfModule>
 
 <IfModule mod_mime.c>
