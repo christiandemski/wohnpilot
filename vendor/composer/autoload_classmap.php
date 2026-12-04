@@ -1030,6 +1030,7 @@ return array(
     'Wohnpilot\\App\\EntryService' => $baseDir . '/src/App/EntryService.php',
     'Wohnpilot\\App\\FieldMerge' => $baseDir . '/src/App/FieldMerge.php',
     'Wohnpilot\\App\\HouseholdService' => $baseDir . '/src/App/HouseholdService.php',
+    'Wohnpilot\\App\\ImageMetadata' => $baseDir . '/src/App/ImageMetadata.php',
     'Wohnpilot\\App\\Input' => $baseDir . '/src/App/Input.php',
     'Wohnpilot\\App\\KioskService' => $baseDir . '/src/App/KioskService.php',
     'Wohnpilot\\App\\KnowledgeService' => $baseDir . '/src/App/KnowledgeService.php',

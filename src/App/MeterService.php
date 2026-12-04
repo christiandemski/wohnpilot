@@ -222,7 +222,7 @@ final class MeterService
             $folder = AttachmentStore::FOLDER . "/zaehler/$id";
             for ($n = 1; in_array($path = "$folder/$date-$n.$extension", $taken, true); $n++) {
             }
-            $this->files->putFile($path, $photo);
+            $this->files->putFile($path, ImageMetadata::strip($photo));
             $reading = new Reading($date, (float) $value, $occasion, $path);
         }
 
