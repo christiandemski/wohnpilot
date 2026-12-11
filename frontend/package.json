@@ -12,22 +12,22 @@
         "icons": "pwa-assets-generator"
     },
     "devDependencies": {
-        "@sveltejs/vite-plugin-svelte": "^7.3.1",
-        "@tsconfig/svelte": "^5.0.8",
+        "@sveltejs/vite-plugin-svelte": "^7.3.2",
+        "@tsconfig/svelte": "^5.0.9",
         "@types/node": "^24.19.2",
         "@vite-pwa/assets-generator": "^2.0.0",
-        "svelte": "^5.57.2",
-        "svelte-check": "^4.7.7",
+        "svelte": "^5.59.2",
+        "svelte-check": "^4.7.9",
         "typescript": "~6.0.3",
-        "vite": "^8.3.4",
+        "vite": "^8.4.0",
         "vite-plugin-pwa": "^2.0.0",
-        "vitest": "^5.0.5"
+        "vitest": "^5.1.2"
     },
     "dependencies": {
-        "@lucide/svelte": "^1.61.0",
+        "@lucide/svelte": "^1.85.0",
         "@tesseract.js-data/eng": "^1.0.0",
         "dompurify": "^3.4.17",
-        "marked": "^18.1.1",
+        "marked": "^18.4.0",
         "tesseract.js": "^7.0.0",
         "uqr": "^0.1.3"
     }
